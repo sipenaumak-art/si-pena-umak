@@ -1,1 +1,1 @@
-Upload hanya demo.html. Preview antarmuka ekspor, bukan ekspor aktual. Data, foto privat, kop dan watermark pada hasil file belum terintegrasi. Master FIX 60 tidak diubah.
+Upload hanya demo.html ke repo preview. Perubahan khusus desain dialog ekspor. Ekspor aktual tetap belum aktif.
