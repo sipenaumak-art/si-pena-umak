@@ -1,1 +1,1 @@
-Upload hanya demo.html. REFERENSI-PIMPINAN.html dibuka lokal, tidak diupload. Data simulasi. Filter dapat dipilih namun belum memfilter data GIS. Koordinat dan Firebase belum tersedia. RBAC produksi belum diterapkan. Master FIX60 tidak diubah.
+Upload hanya demo.html. Filter desa mengikuti kecamatan. Auto zoom mencari lokasi OSM saat pilihan dibuat; membutuhkan internet dan layanan Nominatim. Lokasi referensi belum diverifikasi resmi. Jika tidak ditemukan, peta tidak dipindahkan. Data usaha belum terhubung. Tidak ada koordinat rekaan.
