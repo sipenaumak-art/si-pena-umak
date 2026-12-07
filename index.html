@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SI PENA UMAK v1.0</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: #103c68;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #dff5ff;
+}
+
+header {
+  padding: 12px 4%;
+  background: rgba(255,255,255,.96);
+  border-bottom: 3px solid #ffb800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo-dinas {
+  width: 310px;
+  max-width: 75%;
+  height: auto;
+  object-fit: contain;
+}
+
+.version {
+  font-size: 13px;
+  font-weight: bold;
+  color: #07569b;
+}
+
+main {
+  flex: 1;
+  min-height: 570px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 30px 5%;
+  background-image: url("images/background-web.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.login-card {
+  width: 365px;
+  max-width: 100%;
+  background: rgba(255,255,255,.97);
+  padding: 25px;
+  border-radius: 22px;
+  box-shadow: 0 12px 40px rgba(0,50,100,.22);
+  border: 1px solid #ffffff;
+}
+
+.logo-app {
+  display: block;
+  width: 245px;
+  max-width: 100%;
+  margin: 0 auto 12px;
+}
+
+h2 {
+  text-align: center;
+  font-size: 23px;
+  margin: 10px 0;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 13px;
+  color: #60758b;
+  margin-bottom: 24px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  font-size: 14px;
+  margin: 16px 0 8px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #bfd2e5;
+  border-radius: 10px;
+  background: #f8fbff;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #0784d1;
+  box-shadow: 0 0 0 3px #0784d120;
+}
+
+.password-box {
+  position: relative;
+}
+
+.password-box input {
+  padding-right: 50px;
+}
+
+.eye {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #07569b;
+  padding: 5px;
+}
+
+.btn {
+  width: 100%;
+  margin-top: 22px;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  background: linear-gradient(120deg,#07569b,#0789c9);
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #06467d;
+}
+
+.btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.message {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.error {
+  color: #b91c1c;
+}
+
+.success {
+  color: #15803d;
+}
+
+.secure-info {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.session-panel {
+  text-align: center;
+}
+
+.session-panel p {
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+footer {
+  background: #064b85;
+  color: white;
+  text-align: center;
+  font-size: 11px;
+  padding: 12px 15px;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+
+  header {
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .logo-dinas {
+    width: 265px;
+    max-width: 95%;
+  }
+
+  .version {
+    display: none;
+  }
+
+  main {
+    background-image: url("images/background-pwa.png");
+    background-position: center top;
+    background-size: cover;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 220px 18px 25px;
+  }
+
+  .login-card {
+    width: 350px;
+    padding: 22px;
+    border-radius: 18px;
+  }
+
+  .logo-app {
+    width: 210px;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#123b58">
+<link rel="apple-touch-icon" href="./images/pwa-icon-192.png">
+
+</head>
+
+<body>
+
+<header>
+  <img
+    class="logo-dinas"
+    src="images/logo-disperindagkop-ukm.png"
+    alt="DISPERINDAGKOP-UKM Kabupaten Bangka Tengah">
+
+  <span class="version">
+    SI PENA UMAK v1.0
+  </span>
+</header>
+
+<main>
+
+  <section class="login-card">
+
+    <img
+      class="logo-app"
+      src="images/logo-si-pena-umak.png"
+      alt="SI PENA UMAK">
+
+    <div id="loginPanel">
+
+      <h2>Masuk ke Aplikasi</h2><p class="subtitle">Versi uji — jangan gunakan akun produksi.</p><button type="button" class="btn" id="preview">Lihat demo dashboard</button>
+
+      <p class="subtitle">
+        Silakan masuk menggunakan akun petugas Anda.
+      </p>
+
+      <form id="loginForm">
+
+        <label for="idPetugas">ID Petugas</label>
+
+        <input
+          id="idPetugas"
+          type="text"
+          placeholder="Masukkan ID Petugas"
+          autocomplete="username"
+          maxlength="50"
+          required>
+
+        <label for="password">Password</label>
+
+        <div class="password-box">
+
+          <input
+            id="password"
+            type="password"
+            placeholder="Masukkan password"
+            autocomplete="current-password"
+            required>
+
+          <button
+            class="eye"
+            id="togglePassword"
+            type="button"
+            aria-label="Tampilkan password"
+            aria-pressed="false">
+
+            <svg width="22" height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8">
+
+              <path d="M2 12s3.5-7 10-7
+              10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+
+              <circle cx="12" cy="12" r="3"/>
+
+            </svg>
+
+          </button>
+
+        </div>
+
+        <button
+          class="btn"
+          id="loginButton"
+          type="submit">
+
+          Masuk
+
+        </button>
+
+        <div
+          id="message"
+          class="message"
+          role="status"
+          aria-live="polite">
+        </div>
+
+      </form>
+
+      <div class="secure-info">
+        Kandidat publikasi — lingkungan uji<br>
+        Akses khusus petugas terdaftar
+      </div>
+
+    </div>
+
+    <div id="changePanel" hidden>
+      <h2>Wajib Ganti Password Awal</h2>
+      <p class="subtitle">ID Petugas: <strong id="changeId"></strong></p>
+      <form id="changeForm">
+        <label for="oldPassword">Password lama</label><input id="oldPassword" type="password" autocomplete="current-password" required>
+        <label for="newPassword">Password baru</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <label for="confirmPassword">Konfirmasi password baru</label><input id="confirmPassword" type="password" autocomplete="new-password" required>
+        <p class="secure-info">Minimal 12 karakter, huruf besar dan kecil, angka dan simbol. Harus berbeda dari password lama.</p>
+        <label><input id="showChange" type="checkbox" style="width:auto"> Tampilkan password</label>
+        <button class="btn" id="changeButton">Simpan password baru</button>
+        <p id="changeMessage" class="message" role="status"></p>
+      </form>
+      <button class="btn" id="cancelChange" type="button">Keluar</button>
+    </div>
+    <div
+      id="sessionPanel"
+      class="session-panel"
+      hidden>
+
+      <h2 class="success">Login Berhasil</h2>
+
+      <p>Selamat datang di SI PENA UMAK.</p>
+
+      <p>
+        ID Petugas:
+        <strong id="sessionId"></strong>
+      </p>
+
+      <p>
+        Status: Terautentikasi
+      </p>
+
+      <p>
+        Dashboard operasional belum diaktifkan. Ini hanya pengujian autentikasi.
+      </p>
+
+      <button
+        class="btn"
+        id="logoutButton"
+        type="button">
+
+        Keluar
+
+      </button>
+
+      <p id="sessionMessage"
+         role="status"></p>
+
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  &copy; 2026 DISPERINDAGKOP-UKM Kabupaten Bangka Tengah
+  <br>
+  SI PENA UMAK v1.0
+</footer>
+
+<script type="module" src="./app.js"></script>
+</body></html>
