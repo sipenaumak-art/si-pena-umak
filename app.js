@@ -1,7 +1,22 @@
-import {config,testEmailDomain} from './firebase-config.js';
-const $=id=>document.getElementById(id);let auth, sdk, user;
+import {config} from './firebase-config.js';
+const $=id=>document.getElementById(id);
+let auth,sdk;
 $('preview').onclick=()=>location.href='./demo.html';
 $('togglePassword').onclick=()=>{const p=$('password');p.type=p.type==='password'?'text':'password';};
-$('loginForm').onsubmit=async e=>{e.preventDefault();const id=$('idPetugas').value.trim().toLowerCase();const pw=$('password').value;$('password').value='';if(config.apiKey.startsWith("ISI_")||!config.apiKey||!config.projectId||config.projectId==='si-pena-umak-bangkatengah'||!testEmailDomain||testEmailDomain==='example.invalid'){$('message').textContent='Firebase UJI belum dikonfigurasi. Gunakan demo dashboard.';return;}if(!/^uji-[a-z0-9-]{1,40}$/.test(id)){$('message').textContent='Hanya ID akun uji (uji-...) diizinkan.';return;} $('loginButton').disabled=true;try{if(!auth){const a=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');sdk=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');auth=sdk.getAuth(a.initializeApp(config));await sdk.setPersistence(auth,sdk.inMemoryPersistence);}const r=await sdk.signInWithEmailAndPassword(auth,id+'@'+testEmailDomain,pw);if(r.user.email?.toLowerCase()!==id+'@'+testEmailDomain){await sdk.signOut(auth);throw Error('UID');}user=r.user;const claims=(await user.getIdTokenResult()).claims;const role=claims.role;const allowed=['super_admin','tim_digitalisasi','pimpinan','verifikator','petugas_lapangan'];const label={super_admin:'Super Admin',tim_digitalisasi:'Tim Teknis Digital',pimpinan:'Pimpinan',verifikator:'Verifikator',petugas_lapangan:'Petugas Lapangan'};const matrix={dashboard:'TTLLB',data_master:'TTLLB',pendataan_objek_binaan:'TTLLO',pendampingan_pembinaan:'TTLLO',jadwal_kunjungan:'TTLLO',monitoring_aktivitas_lapangan:'TTLLB',verifikasi_evaluasi:'TTLVB',laporan_statistik:'TTLLB',pengaturan_sistem:'TT---',profil_saya:'MMMMM'};const roleIndex=allowed.indexOf(role);$('sessionMessage').textContent=roleIndex>=0?'Simulasi RBAC: '+label[role]+' — '+Object.entries(matrix).map(([m,v])=>m+': '+v[roleIndex]).join(' | ')+' . O = operasional sesuai penugasan; M = profil mandiri. Akses database tetap ditolak.':'Autentikasi berhasil. Role tepercaya belum tersedia; akses operasional ditolak.';$('sessionId').textContent=id;$('loginPanel').hidden=true;$('sessionPanel').hidden=false;}catch{if(auth)await sdk.signOut(auth).catch(()=>{});$('message').textContent='Login uji gagal. Periksa konfigurasi dan akun uji.';}finally{$('loginButton').disabled=false;}};
-$('logoutButton').onclick=async()=>{if(auth)await sdk.signOut(auth);user=null;$('sessionPanel').hidden=true;$('loginPanel').hidden=false;};
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();const id=$('idPetugas').value.trim().toLowerCase(),pw=$('password').value;
+ $('password').value='';$('message').textContent='';
+ if(id!=='petugas-demo'||config.projectId!=='si-pena-umak-test'){ $('message').textContent='Gunakan ID petugas-demo khusus TEST.';return; }
+ $('loginButton').disabled=true;$('message').textContent='Menghubungkan ke Firebase TEST…';
+ try{
+  if(!auth){const a=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js');sdk=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');const instance=a.getApps().find(x=>x.name==='si-pena-test')||a.initializeApp(config,'si-pena-test');const candidate=sdk.getAuth(instance);await sdk.setPersistence(candidate,sdk.inMemoryPersistence);auth=candidate;}
+  const r=await sdk.signInWithEmailAndPassword(auth,'petugas-demo@example.com',pw);
+  const token=await r.user.getIdTokenResult();
+  if(r.user.email!=='petugas-demo@example.com'||token.claims.aud!==config.projectId)throw Error('identity');
+  $('sessionId').textContent=id;$('sessionMessage').textContent='Autentikasi Firebase TEST berhasil. Role, wilayah, perubahan password awal dan akses database belum diaktifkan.';
+  $('message').textContent='';$('loginPanel').hidden=true;$('sessionPanel').hidden=false;
+ }catch(err){if(auth)await sdk.signOut(auth).catch(()=>{});const messages={'auth/invalid-credential':'ID atau password tidak sesuai.','auth/operation-not-allowed':'Metode Email/Password belum aktif.','auth/network-request-failed':'Koneksi Firebase gagal.','auth/invalid-api-key':'Konfigurasi API key TEST tidak valid.','auth/too-many-requests':'Terlalu banyak percobaan. Coba lagi nanti.'};$('message').textContent=messages[err.code]||'Login TEST gagal. Periksa konfigurasi atau koneksi SDK.';}
+ finally{$('loginButton').disabled=false;}
+};
+$('logoutButton').onclick=async()=>{try{if(auth)await sdk.signOut(auth);$('sessionPanel').hidden=true;$('loginPanel').hidden=false;$('message').textContent='Berhasil keluar.';}catch{$('sessionMessage').textContent='Gagal keluar. Tutup tab untuk mengakhiri sesi uji.';}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});

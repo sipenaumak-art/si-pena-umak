@@ -1,3 +1,1 @@
-// Gunakan proyek Firebase UJI terpisah, bukan produksi.
-export const config = {apiKey:"ISI_API_KEY_DARI_CONFIG_FIREBASE",projectId:"",authDomain:""};
-export const testEmailDomain = "example.invalid";
+export const config = Object.freeze({apiKey:'AIzaSyAyYvCnafC2ZV-F9ypfyHXzCBiKkUehaaw',authDomain:'si-pena-umak-test.firebaseapp.com',projectId:'si-pena-umak-test',storageBucket:'si-pena-umak-test.firebasestorage.app',messagingSenderId:'394477836401',appId:'1:394477836401:web:dfd219733a9627f6e5a3d0'});
