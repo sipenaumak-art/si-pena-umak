@@ -12,13 +12,14 @@ $('loginForm').onsubmit=async e=>{
  if(id!=='petugas-demo'||config.projectId!=='si-pena-umak-test'){ $('message').textContent='Gunakan ID petugas-demo khusus TEST.';return; }
  $('loginButton').disabled=true;$('message').textContent='Menghubungkan ke Firebase TEST…';
  try{
-  if(!auth||!db){const a=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js');sdk=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');const instance=a.getApps().find(x=>x.name==='si-pena-test')||a.initializeApp(config,'si-pena-test');const candidate=sdk.getAuth(instance);await sdk.setPersistence(candidate,sdk.inMemoryPersistence);auth=candidate;fs=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");db=fs.getFirestore(instance);}
+  if(!auth||!db){const a=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js');sdk=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');const instance=a.getApps().find(x=>x.name==='si-pena-test')||a.initializeApp(config,'si-pena-test');const candidate=sdk.getAuth(instance);await sdk.setPersistence(candidate,sdk.browserSessionPersistence);auth=candidate;fs=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");db=fs.getFirestore(instance);}
   const r=await sdk.signInWithEmailAndPassword(auth,'petugas-demo@example.com',pw);
   const token=await r.user.getIdTokenResult();
   if(r.user.email!=='petugas-demo@example.com'||token.claims.aud!==config.projectId)throw Error('identity');
   const snap=await fs.getDocFromServer(fs.doc(db,'users',r.user.uid));
   const profile=snap.data();
   if(!snap.exists()||!profile||profile.aktif!==true||profile.idPetugas!==id||typeof profile.nama!=='string'||!Object.hasOwn(roles,profile.role)||typeof profile.wajibGantiPassword!=='boolean')throw Error('profile');
+  if(profile.wajibGantiPassword===false){if(profile.role!=='petugas_lapangan'||!Array.isArray(profile.wilayahBinaan)||!profile.wilayahBinaan.length)throw Error('profile');location.replace('./dashboard-test.html');return;}
   $('sessionId').textContent=id;
   $('sessionMessage').textContent='Identitas Firestore: '+profile.nama+' | '+roles[profile.role]+'. '+(profile.wajibGantiPassword?'Penggantian password awal wajib. Akses operasional dikunci.':'Akun aktif. Akses operasional belum diaktifkan.');
   document.getElementById('passwordChangeTest')?.remove();document.getElementById('rbacTest')?.remove();
