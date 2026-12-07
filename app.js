@@ -4,7 +4,7 @@ let auth,sdk,db,fs;
 const roles={super_admin:"Super Admin",tim_digitalisasi:"Tim Teknis Digital",pimpinan:"Pimpinan",verifikator:"Verifikator",petugas_lapangan:"Petugas Lapangan"};
 const modules=["Dashboard","Data Master","Objek Binaan","Pendataan","Pembinaan","Jadwal Kunjungan","Monitoring","Verifikasi dan Evaluasi","Laporan","Manajemen Pengguna","Pengaturan Sistem","Profil Saya"];
 const matrix={super_admin:"TTTTTTTTTTTM",tim_digitalisasi:"TTTTTTTTTTTM",pimpinan:"LLLLLLLLL--M",verifikator:"LLLLLLLVL--M",petugas_lapangan:"BBBOOOBBB--M"};
-$('preview').onclick=()=>location.href='./demo.html';
+
 $('togglePassword').onclick=()=>{const p=$('password');p.type=p.type==='password'?'text':'password';};
 $('loginForm').onsubmit=async e=>{
  e.preventDefault();const id=$('idPetugas').value.trim().toLowerCase(),pw=$('password').value;
