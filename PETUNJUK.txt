@@ -1,5 +1,1 @@
-STEP 63B.2 REVISI — AUTH + RBAC UJI
-Upload hanya app.js dan firebase-config.js ke root repo preview.
-Konfigurasi sengaja kosong: gunakan proyek Firebase uji terpisah, aktifkan Email/Password, buat akun sintetis uji-... dengan domain uji yang dikendalikan. Jangan gunakan akun produksi. Custom claim role harus ditetapkan oleh administrator tepercaya; tanpa claim, akses ditolak.
-O = operasional sesuai wilayah, M = profil sendiri. Matriks hanya simulasi UI; belum mengizinkan input atau akses Firestore. Security Rules produksi jangan diubah.
-Tidak ada Node.js runtime, Apps Script, atau kredensial privat.
+Upload hanya demo.html. REFERENSI-PIMPINAN.html dibuka lokal, tidak diupload. Data simulasi. Filter dapat dipilih namun belum memfilter data GIS. Koordinat dan Firebase belum tersedia. RBAC produksi belum diterapkan. Master FIX60 tidak diubah.
