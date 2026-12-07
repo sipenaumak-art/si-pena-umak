@@ -1,1 +1,1 @@
-Upload hanya demo.html. Filter desa mengikuti kecamatan. Auto zoom mencari lokasi OSM saat pilihan dibuat; membutuhkan internet dan layanan Nominatim. Lokasi referensi belum diverifikasi resmi. Jika tidak ditemukan, peta tidak dipindahkan. Data usaha belum terhubung. Tidak ada koordinat rekaan.
+Upload hanya demo.html. Preview antarmuka ekspor, bukan ekspor aktual. Data, foto privat, kop dan watermark pada hasil file belum terintegrasi. Master FIX 60 tidak diubah.
