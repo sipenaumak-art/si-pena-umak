@@ -1,1 +1,1 @@
-Upload hanya demo.html ke repo preview. Perubahan khusus desain dialog ekspor. Ekspor aktual tetap belum aktif.
+Upload hanya demo.html ke repository preview. Laporan petugas: periode dan format saja. Filter wilayah Objek Binaan tetap tersedia. Preview belum terhubung autentikasi, penugasan atau ekspor aktual. Role produksi dan cakupan wajib diperiksa di backend/database.
