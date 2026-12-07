@@ -1,3 +1,3 @@
-export const config = {apiKey:"",projectId:"",authDomain:""};
-// Khusus proyek Firebase UJI. Isi domain email sintetis akun uji, bukan email produksi.
-export const testEmailDomain = "";
+// Gunakan proyek Firebase UJI terpisah, bukan produksi.
+export const config = {apiKey:"ISI_API_KEY_DARI_CONFIG_FIREBASE",projectId:"",authDomain:""};
+export const testEmailDomain = "example.invalid";
