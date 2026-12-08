@@ -139,7 +139,7 @@ function bukaPendataan(main,d) {
     const requestId=crypto.randomUUID();
     const saveStatus=add(form,'p','Belum disimpan');saveStatus.setAttribute('role','status');
     let saving=false;
-    const persist=async(state,detail=null)=>{
+    const persist=async(state,detail=null,previews=null)=>{
       if(saving)throw Error('Penyimpanan sedang berlangsung.');
       if(!panel.isConnected||leaving||!auth.currentUser)throw Error('Sesi tidak aktif');
       const name=sections[0].querySelector('input').value.trim();
@@ -153,7 +153,7 @@ function bukaPendataan(main,d) {
         const payload={ownerUid:auth.currentUser.uid,idPenugasan:identityProfile.idPenugasan,wilayahId:wilayah.value,namaUsaha:name,sektor:selected,status:state,updatedAt:serverTimestamp()}; if(detail!==null){payload.detailJson=JSON.stringify(detail);if(new TextEncoder().encode(payload.detailJson).length>180000)throw Error('Isian TEST melebihi 180 KB.');} await setDoc(ref,payload);
         const snap=await getDocFromServer(ref);
         if(!snap.exists()||snap.data().status!==state||snap.data().namaUsaha!==name||snap.data().detailJson!==payload.detailJson||snap.data().wilayahId!==payload.wilayahId||JSON.stringify(snap.data().sektor)!==JSON.stringify(selected))throw Error('Pembacaan ulang belum cocok');
-        void loadObjects(0);saveStatus.textContent='Tersimpan dan terbaca kembali: '+requestId+' · '+state+(detail?' (isian TEST terbaca kembali)':' (metadata draft TEST saja)');
+        let photoMessage='';if(previews){try{await photoCache('put',payload.ownerUid+':'+requestId,previews);photoMessage=' · Foto TEST tersimpan lokal';}catch{photoMessage=' · Foto lokal gagal disimpan';}}void loadObjects(0);saveStatus.textContent='Tersimpan dan terbaca kembali: '+requestId+' · '+state+(detail?' (isian TEST terbaca kembali)':' (metadata draft TEST saja)')+photoMessage;
       }catch(e){saveStatus.textContent='Penyimpanan belum terkonfirmasi: '+(e.code||e.message);throw e;}finally{saving=false;}
     };
     const draft=btn(form,'Simpan Draft TEST',()=>persist('draft'));draft.style.cssText='background:linear-gradient(135deg,#a66a08,#e9a92c);color:white;padding:15px;border-radius:12px';
@@ -189,7 +189,7 @@ function bukaPendataan(main,d) {
       const selfie=photoGroups.find(g=>g.selfie);if(!selfie?.consent?.checked||!selfie.items.length)throw Error('Persetujuan dan selfie diperlukan.');
       for(const g of photoGroups.filter(g=>!g.title.startsWith('Foto UTTP')||uttp.status==='Ya'))for(const item of g.items)files.push({field:g.selfie?'selfie':g.title,mime:'image/jpeg',data:await encode(item.blob),meta:item.meta});
       if(!fields.some(f=>f.label==='Nama usaha'&&f.value.trim().length>=2)||!fields.some(f=>f.label==='Nama pemilik'&&f.value.trim().length>=2))throw Error('Lengkapi nama usaha dan pemilik.');
-      await persist('tervalidasi_lokal',{versi:1,fields,ki,kemitraan,permodalan,uttp,gps:{...gps},dokumentasi:{status:'belum_diunggah',jumlah:files.length}});
+      const previews=[];for(const g of photoGroups.filter(g=>g.selfie||['Foto tempat usaha','Foto produk'].includes(g.title)))for(const item of g.items)previews.push({category:g.selfie?'Selfie petugas bersama pemilik usaha':g.title,data:await previewData(item.blob)});await persist('tervalidasi_lokal',{versi:1,fields,ki,kemitraan,permodalan,uttp,gps:{...gps},dokumentasi:{status:'belum_diunggah',jumlah:files.length}},previews);
     });
 
 
@@ -223,6 +223,11 @@ async function loadObjects(mode){
 }
 
 
+// 63E7B: local TEST photo cache, scoped by authenticated UID and object ID.
+function photoCache(mode,key,value){return new Promise((resolve,reject)=>{const req=indexedDB.open('sipena-test-photo-preview',1);req.onupgradeneeded=()=>req.result.createObjectStore('photos');req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result;const tx=db.transaction('photos',mode==='put'?'readwrite':'readonly');const store=tx.objectStore('photos');const op=mode==='put'?store.put(value,key):store.get(key);tx.oncomplete=()=>{db.close();resolve(op.result)};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||Error('Cache foto gagal'))};};});}
+function renderTestPhotos(grid,r,category,body){const note=document.createElement('p');note.className='bdNotice';note.textContent='Memuat pratinjau lokal TEST…';grid.append(note);const uid=auth.currentUser?.uid;if(!uid||uid!==r.ownerUid){note.textContent='Foto tidak tersedia untuk akun ini.';return;}photoCache('get',uid+':'+r.id).then(items=>{if(!grid.isConnected||auth.currentUser?.uid!==uid)return;const photos=(items||[]).filter(x=>x.category===category);if(!photos.length){note.textContent='Foto belum tersedia di perangkat ini. Data lama tidak menyimpan gambar.';return;}note.textContent='Pratinjau TEST • tersimpan lokal di browser ini';for(const [i,p] of photos.entries()){const wrap=document.createElement('div');wrap.style.cssText='min-width:0;display:grid;gap:6px';const b=document.createElement('button');b.type='button';b.style.cssText='padding:0;border:0;background:#e8f3f8;border-radius:12px;overflow:hidden;cursor:zoom-in';const img=document.createElement('img');img.alt=category+' '+(i+1);img.style.cssText='width:100%;height:180px;object-fit:contain;display:block';img.src=p.data;b.append(img);wrap.append(b);grid.append(wrap);b.onclick=()=>{const zoom=document.createElement('dialog');zoom.style.cssText='border:0;border-radius:16px;padding:12px;max-width:94vw;max-height:90vh;background:#fff';const close=document.createElement('button');close.textContent='Tutup foto ×';close.onclick=()=>zoom.close();const big=document.createElement('img');big.src=p.data;big.alt=img.alt;big.style.cssText='display:block;max-width:86vw;max-height:76vh;object-fit:contain';zoom.append(close,big);document.body.append(zoom);zoom.addEventListener('close',()=>zoom.remove(),{once:true});zoom.showModal();};}}).catch(()=>{note.textContent='Pratinjau lokal tidak dapat dibaca.';});}
+function previewData(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(blob);});}
+
 function openBusinessDetail(r,mode){
  const d=document.getElementById('liveDialog'),body=d.querySelector('.bdBody');body.replaceChildren();
  const add=(p,t,v,c)=>{const n=document.createElement(t);if(c)n.className=c;n.textContent=v??'';p.append(n);return n};
@@ -241,7 +246,7 @@ function openBusinessDetail(r,mode){
  const section=(i)=>{const box=add(body,'section','','bdSection');box.style.setProperty('--accent',colors[i]);const h=add(box,'h3','');add(h,'span',icons[i],'bdIcon');add(h,'span',names[i]);return add(box,'div','','bdGrid');};
  const nested=(p,obj)=>{if(Array.isArray(obj)){if(!obj.length)field(p,'Daftar','Tidak ada data');obj.forEach((v,i)=>{const sub=add(p,'div','','bdSub');add(sub,'h4','Item '+(i+1));nested(sub,v)});}else if(obj&&typeof obj==='object'){for(const [k,v] of Object.entries(obj)){if(k==='id')continue;if(v&&typeof v==='object'){const sub=add(p,'div','','bdSub');add(sub,'h4',label(k));nested(sub,v)}else field(p,label(k),v)}}else field(p,'Keterangan',obj);};
  const extras={1:[['GPS',data.gps]],3:[['Kekayaan intelektual',data.ki]],4:[['Kemitraan',data.kemitraan],['Permodalan',data.permodalan]],5:[['UTTP',data.uttp]]};
- for(let i=0;i<10;i++){const grid=section(i);const fields=(Array.isArray(data.fields)?data.fields:[]).filter(f=>Number(f.section)===i+1);for(const f of fields){if(f.label==='Nama usaha')continue;let v=f.value;if(f.label==='Wilayah binaan')v=area?.nama_desa||'Wilayah tidak tersedia';if(/^(NIK|Nomor HP)/i.test(f.label)&&v)v='••••'+String(v).slice(-4);field(grid,(f.group?f.group+' · ':'')+f.label,v);}for(const [k,v] of extras[i]||[]){if(v!=null){const sub=add(grid,'div','','bdSub');add(sub,'h4',k);nested(sub,v)}}if(i>=7)add(grid,'p','Foto belum tersimpan permanen; pratinjau tidak tersedia.','bdNotice');else if(!grid.childNodes.length)add(grid,'p','Belum ada data tersimpan.','bdNotice');}
+ for(let i=0;i<10;i++){const grid=section(i);const fields=(Array.isArray(data.fields)?data.fields:[]).filter(f=>Number(f.section)===i+1);for(const f of fields){if(f.label==='Nama usaha')continue;let v=f.value;if(f.label==='Wilayah binaan')v=area?.nama_desa||'Wilayah tidak tersedia';if(/^(NIK|Nomor HP)/i.test(f.label)&&v)v='••••'+String(v).slice(-4);field(grid,(f.group?f.group+' · ':'')+f.label,v);}for(const [k,v] of extras[i]||[]){if(v!=null){const sub=add(grid,'div','','bdSub');add(sub,'h4',k);nested(sub,v)}}if(i>=7)renderTestPhotos(grid,r,['Foto tempat usaha','Foto produk','Selfie petugas bersama pemilik usaha'][i-7],body);else if(!grid.childNodes.length)add(grid,'p','Belum ada data tersimpan.','bdNotice');}
  if(data.dokumentasi){const p=add(body,'section','','bdSection');add(p,'h3','Status dokumentasi');nested(p,data.dokumentasi);}
  d.showModal();body.scrollTop=0;
 }
