@@ -19,7 +19,7 @@ $('loginForm').onsubmit=async e=>{
   const snap=await fs.getDocFromServer(fs.doc(db,'users',r.user.uid));
   const profile=snap.data();
   if(!snap.exists()||!profile||profile.aktif!==true||profile.idPetugas!==id||typeof profile.nama!=='string'||!Object.hasOwn(roles,profile.role)||typeof profile.wajibGantiPassword!=='boolean')throw Error('profile');
-  if(profile.wajibGantiPassword===false){if(profile.role!=='petugas_lapangan'||!Array.isArray(profile.wilayahBinaan)||!profile.wilayahBinaan.length)throw Error('profile');location.replace('./dashboard-test.html');return;}
+  if(profile.wajibGantiPassword===false){if(profile.role!=='petugas_lapangan'||profile.idPenugasan!=='petugas-011')throw Error('profile');location.replace('./dashboard-test.html');return;}
   $('sessionId').textContent=id;
   $('sessionMessage').textContent='Identitas Firestore: '+profile.nama+' | '+roles[profile.role]+'. '+(profile.wajibGantiPassword?'Penggantian password awal wajib. Akses operasional dikunci.':'Akun aktif. Akses operasional belum diaktifkan.');
   document.getElementById('passwordChangeTest')?.remove();document.getElementById('rbacTest')?.remove();
