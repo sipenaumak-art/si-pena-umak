@@ -1,1 +1,1 @@
-Upload hanya demo.html ke repository preview. Laporan petugas: periode dan format saja. Filter wilayah Objek Binaan tetap tersedia. Preview belum terhubung autentikasi, penugasan atau ekspor aktual. Role produksi dan cakupan wajib diperiksa di backend/database.
+Upload hanya dashboard-test.html ke repo preview. Form 3D tertanam dalam modul dashboard. Firebase Rules dan database tidak diubah. Uji browser diperlukan.
