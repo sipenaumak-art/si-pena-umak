@@ -10,7 +10,7 @@
 
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getAuth,setPersistence,browserSessionPersistence,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import {getFirestore,doc,getDocFromServer,onSnapshot} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import {getFirestore,doc,getDocFromServer,onSnapshot,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 function bukaPendataan(main,d) {
   main.replaceChildren();
   const panel=document.createElement('section');panel.id='objekPanel';panel.className='panel';main.append(panel);
@@ -32,7 +32,7 @@ function bukaPendataan(main,d) {
 #objekPanel .ob-need-card:before{width:54px;height:54px;border:1px solid #fff;border-radius:15px;background:linear-gradient(145deg,#fff,var(--need-tint),color-mix(in srgb,var(--need-tone) 28%,white));box-shadow:0 5px 0 color-mix(in srgb,var(--need-tone) 25%,white),0 8px 14px #163a5522,inset 0 2px 3px #fff;text-shadow:0 2px 2px #163a5526}
 #objekPanel .ob-choice .ob-symbol,#objekPanel .ob-upload .ob-symbol{background:linear-gradient(145deg,#fff,#e3f4fc,#b9dce9)}#objekPanel .ob-money .ob-symbol{width:42px;height:42px;font-size:23px}
 @media(max-width:650px){#objekPanel .ob-nav .ob-symbol{width:54px;height:54px;font-size:28px}#objekPanel .ob-nav button{padding:14px 6px;gap:9px}#objekPanel legend .ob-symbol{width:32px;height:32px;font-size:18px}}@media(prefers-reduced-motion:reduce){#objekPanel .ob-symbol{transition:none}}
-</style><div class="ob-hero"><h2>Pendataan Objek Binaan</h2><p>Satu Data, Pendampingan Tepat Sasaran · Uji formulir TEST · belum menyimpan data</p></div><p id="obStatus">Memuat referensi...</p><div id="obForm"></div>`;
+</style><div class="ob-hero"><h2>Pendataan Objek Binaan</h2><p>Satu Data, Pendampingan Tepat Sasaran · Uji penyimpanan metadata TEST</p></div><p id="obStatus">Memuat referensi...</p><div id="obForm"></div>`;
   try {
     if(!d.formulir||!d.wilayah.length)throw Error('Penugasan tidak tersedia');
     if(!panel.isConnected)return;
@@ -44,7 +44,7 @@ function bukaPendataan(main,d) {
     const field=(p,t,type='text',opts)=>{const l=add(p,'label',t);const n=add(l,opts?'select':type==='textarea'?'textarea':'input');if(opts){n.add(new Option('Pilih…',''));for(const o of opts)n.add(new Option(...(Array.isArray(o)?o:[o,o])));}else if(type!=='textarea')n.type=type;return n;};
     const btn=(p,t,fn)=>{const b=add(p,'button',t);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn();}catch(e){alert(e.message||'Fitur belum tersedia.');}finally{b.disabled=false;}};return b;};
     const checks=(p,items)=>{const g=add(p,'div');g.className='ob-grid';return items.map(t=>{const l=add(g,'label');l.style.display='flex';const c=add(l,'input');c.type='checkbox';c.style.width='auto';add(l,'span',t);return c;});};
-    add(form,'p','Gunakan data fiktif saja. Data dan dokumen tidak dikirim atau disimpan pada tahap ini.').className='ob-note';
+    add(form,'p','Gunakan data fiktif saja. Tahap ini hanya menyimpan nama usaha fiktif, wilayah, sektor dan status. Data pribadi, GPS, foto dan dokumen tidak dikirim.').className='ob-note';
     let f=section('Identitas Utama');field(f,'Nama usaha');field(f,'Nama pemilik');const gender=field(f,'Jenis kelamin pemilik','text',['Laki-laki','Perempuan']);gender.required=true;const nik=field(f,'NIK (16 digit)');nik.inputMode='numeric';nik.maxLength=16;nik.pattern='[0-9]{16}';nik.oninput=()=>{nik.value=nik.value.replace(/\D/g,'').slice(0,16);};const ktp=field(f,'Upload KTP (maks. 5 MB)','file');ktp.accept='.pdf,.jpg,.jpeg,.png';ktp.onchange=async()=>{const x=ktp.files[0];if(!x)return;const a=new Uint8Array(await x.slice(0,8).arrayBuffer());const valid=(a[0]===37&&a[1]===80&&a[2]===68&&a[3]===70&&a[4]===45)||(a[0]===255&&a[1]===216&&a[2]===255)||(a.length===8&&[137,80,78,71,13,10,26,10].every((v,i)=>a[i]===v));if(!valid||x.size>5*1024*1024){ktp.value='';alert('KTP harus PDF/JPG/PNG maksimal 5 MB.');}};field(f,'Nomor HP','tel');
     f=section('Lokasi usaha');const kecamatan=field(f,'Kecamatan','text',[...new Set(d.wilayah.map(w=>w.kecamatan))]);const wilayah=field(f,'Wilayah binaan','text',[]);wilayah.closest('label').firstChild.textContent='Desa / Kelurahan';const refreshWilayah=()=>{wilayah.replaceChildren(new Option('Pilih…',''));for(const w of d.wilayah.filter(w=>w.kecamatan===kecamatan.value))wilayah.add(new Option(w.nama,w.id));};kecamatan.onchange=refreshWilayah;if(kecamatan.options.length===2){kecamatan.selectedIndex=1;refreshWilayah();kecamatan.disabled=true;}wilayah.required=true;const rt=field(f,'RT');const rw=field(f,'RW');for(const n of [rt,rw]){n.inputMode='numeric';n.maxLength=3;n.placeholder='Contoh: 001 (jika ada)';n.oninput=()=>n.value=n.value.replace(/\D/g,'').slice(0,3);}const alamat=field(f,'Alamat','textarea');alamat.closest('label').firstChild.textContent='Alamat lengkap usaha (Jl/Gg/Dusun/Patokan)';alamat.placeholder='Nama jalan, gang, nomor atau patokan lokasi';alamat.required=true;const lat=field(f,'Latitude');const lon=field(f,'Longitude');lat.readOnly=lon.readOnly=true;const status=add(f,'p','GPS belum diambil');let gps=null;
     const locate=()=>new Promise((resolve,reject)=>{if(!navigator.geolocation)return reject(Error('GPS tidak tersedia'));navigator.geolocation.getCurrentPosition(p=>resolve({lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy,time:new Date(p.timestamp).toISOString()}),e=>reject(Error(e.message)),{enableHighAccuracy:true,maximumAge:0,timeout:5000});});
@@ -137,7 +137,27 @@ function bukaPendataan(main,d) {
     const recap=add(form,'div');recap.className='ob-note';recap.style.cssText='padding:22px;margin:20px 0;border-left:5px solid #e3aa23';
     const updateRecap=()=>{recap.replaceChildren();add(recap,'h3','Rangkuman permasalahan dan kebutuhan pembinaan');const issues=[];for(const sub of sections[3].querySelectorAll(':scope > fieldset')){const v=sub.querySelector('select')?.value;if(['Belum memiliki','Dalam proses'].includes(v))issues.push(sub.querySelector('legend').textContent+': '+v);}if(digital[3].checked)issues.push('Belum menggunakan pemasaran digital');const needs=[...sections[6].querySelectorAll('input[type=checkbox]:checked')].map(c=>c.parentElement.textContent.trim());for(const t of sections[6].querySelectorAll('textarea'))if(t.value.trim())issues.push(t.parentElement.firstChild.textContent+': '+t.value.trim());add(recap,'p',issues.length?issues.join(' • '):'Belum ada permasalahan yang diidentifikasi.');add(recap,'p','Kebutuhan: '+(needs.join(', ')||'Belum dipilih'));add(recap,'p','Prioritas: '+(priority.value||'Belum dipilih'));};form.addEventListener('input',updateRecap);form.addEventListener('change',updateRecap);updateRecap();
     const requestId=crypto.randomUUID();
-    const save=btn(form,'Periksa kelengkapan (uji lokal)',async()=>{
+    const saveStatus=add(form,'p','Belum disimpan');saveStatus.setAttribute('role','status');
+    let saving=false;
+    const persist=async(state)=>{
+      if(saving)throw Error('Penyimpanan sedang berlangsung.');
+      if(!panel.isConnected||leaving||!auth.currentUser)throw Error('Sesi tidak aktif');
+      const name=sections[0].querySelector('input').value.trim();
+      if(!/^TEST[ -].{2,74}$/.test(name))throw Error('Nama usaha fiktif wajib diawali TEST, contoh TEST Warung A.');
+      if(!d.wilayah.some(w=>w.id===wilayah.value&&w.kecamatan===kecamatan.value))throw Error('Pilih wilayah penugasan.');
+      const selected=sectors.flatMap((c,i)=>c.checked?[['Perdagangan','Koperasi dan UKM','Perindustrian'][i]]:[]);
+      if(!selected.length)throw Error('Pilih minimal satu sektor.');
+      saving=true;saveStatus.textContent='Menyimpan metadata TEST…';
+      try{
+        const ref=doc(db,'objek_binaan_test',requestId);
+        await setDoc(ref,{ownerUid:auth.currentUser.uid,idPenugasan:identityProfile.idPenugasan,wilayahId:wilayah.value,namaUsaha:name,sektor:selected,status:state,updatedAt:serverTimestamp()});
+        const snap=await getDocFromServer(ref);
+        if(!snap.exists()||snap.data().status!==state||snap.data().namaUsaha!==name)throw Error('Pembacaan ulang belum cocok');
+        saveStatus.textContent='Tersimpan dan terbaca kembali: '+requestId+' · '+state+' (metadata TEST saja)';
+      }catch(e){saveStatus.textContent='Penyimpanan belum terkonfirmasi: '+(e.code||e.message);throw e;}finally{saving=false;}
+    };
+    const draft=btn(form,'Simpan Draft TEST',()=>persist('draft'));draft.style.cssText='background:linear-gradient(135deg,#a66a08,#e9a92c);color:white;padding:15px;border-radius:12px';
+    const save=btn(form,'Validasi & Simpan Metadata TEST',async()=>{
 
       if(!d.wilayah.some(w=>w.id===wilayah.value&&w.kecamatan===kecamatan.value))throw Error('Wilayah di luar penugasan');if(!form.reportValidity())return;updateEk58();if(aset58.value&&(!/^\d{4}$/.test(tahun58.value)||Number(tahun58.value)<1900||Number(tahun58.value)>new Date().getFullYear()))throw Error('Isi tahun data aset yang valid.');if(!aset58.value)tahun58.value='';
       if(!validTK(tkL)||!validTK(tkP))throw Error('Isi jumlah tenaga kerja laki-laki dan perempuan dengan bilangan bulat 0 atau lebih.');updateTK();
@@ -169,7 +189,7 @@ function bukaPendataan(main,d) {
       const selfie=photoGroups.find(g=>g.selfie);if(!selfie?.consent?.checked||!selfie.items.length)throw Error('Persetujuan dan selfie diperlukan.');
       for(const g of photoGroups.filter(g=>!g.title.startsWith('Foto UTTP')||uttp.status==='Ya'))for(const item of g.items)files.push({field:g.selfie?'selfie':g.title,mime:'image/jpeg',data:await encode(item.blob),meta:item.meta});
       if(!fields.some(f=>f.label==='Nama usaha'&&f.value.trim().length>=2)||!fields.some(f=>f.label==='Nama pemilik'&&f.value.trim().length>=2))throw Error('Lengkapi nama usaha dan pemilik.');
-      alert('Pemeriksaan lokal selesai. Tidak ada data yang dikirim atau disimpan.');
+      await persist('tervalidasi_lokal');
     });
 
 
