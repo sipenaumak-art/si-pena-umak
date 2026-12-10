@@ -264,20 +264,20 @@ footer {
 
     <div id="loginPanel">
 
-      <h2>Masuk ke Aplikasi</h2><p class="subtitle">Versi uji — jangan gunakan akun produksi.</p>
+      <h2>Masuk ke Aplikasi</h2><p class="subtitle">Uji coba internal — gunakan data simulasi.</p>
 
       <p class="subtitle">
-        Silakan masuk menggunakan akun petugas Anda.
+        Silakan masuk menggunakan akun pengguna Anda.
       </p>
 
       <form id="loginForm">
 
-        <label for="idPetugas">ID Petugas</label>
+        <label for="idPetugas">ID Pengguna</label>
 
         <input
           id="idPetugas"
           type="text"
-          placeholder="Masukkan ID Petugas"
+          placeholder="Masukkan ID Pengguna"
           autocomplete="username"
           maxlength="50"
           required>
@@ -336,15 +336,15 @@ footer {
       </form>
 
       <div class="secure-info">
-        Kandidat publikasi — lingkungan uji<br>
-        Akses khusus petugas terdaftar
+        Aplikasi pendampingan dan pembinaan UMKM<br>
+        Akses khusus pengguna terdaftar
       </div>
 
     </div>
 
     <div id="changePanel" hidden>
       <h2>Wajib Ganti Password Awal</h2>
-      <p class="subtitle">ID Petugas: <strong id="changeId"></strong></p>
+      <p class="subtitle">ID Pengguna: <strong id="changeId"></strong></p>
       <form id="changeForm">
         <label for="oldPassword">Password lama</label><input id="oldPassword" type="password" autocomplete="current-password" required>
         <label for="newPassword">Password baru</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
@@ -366,7 +366,7 @@ footer {
       <p>Selamat datang di SI PENA UMAK.</p>
 
       <p>
-        ID Petugas:
+        ID Pengguna:
         <strong id="sessionId"></strong>
       </p>
 
@@ -402,5 +402,6 @@ footer {
   SI PENA UMAK v1.0
 </footer>
 
-<script type="module" src="./app.js?v=63e3b2"></script>
+<script type="module" src="./unified-login-test.js?v=151b"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(console.warn);}</script>
 </body></html>
