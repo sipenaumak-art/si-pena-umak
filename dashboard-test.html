@@ -215,7 +215,7 @@ async function bukaPendataan(main,d,existing=null) {
       saving=true;saveStatus.textContent='Menyimpan data…';
       try{
         const ref=doc(db,'objek_binaan_test',requestId);
-        const payload={ownerUid:auth.currentUser.uid,idPenugasan:identityProfile.idPenugasan,wilayahId:wilayah.value,namaUsaha:name,sektor:selected,status:state,updatedAt:serverTimestamp()}; if(detail!==null){const g=detail.gps;if(!g||!Number.isFinite(g.lat)||!Number.isFinite(g.lon)||Math.abs(g.lat)>90||Math.abs(g.lon)>180||(g.lat===0&&g.lon===0)||!Number.isFinite(g.accuracy)||g.accuracy<0)throw Error("GPS tidak valid.");payload.gpsPendataan={latitude:g.lat,longitude:g.lon,accuracy:g.accuracy,locked:true};for(const f of detail.fields){if(Number(f.section)===2&&f.label==='Latitude')f.value=String(g.lat);if(Number(f.section)===2&&f.label==='Longitude')f.value=String(g.lon);}payload.detailJson=JSON.stringify(detail);if(new TextEncoder().encode(payload.detailJson).length>850000)throw Error('Total isian dan berkas melebihi 850 KB setelah pengkodean. Kurangi ukuran PDF/foto sebelum menyimpan; tidak ada data yang dikirim.');} if(detail!==null)await saveWithAttendance(ref,payload,'pendataan');else await setDoc(ref,payload);if(detail!==null){gpsLocked=true;gpsButton.disabled=true;status.textContent="GPS pendataan terkunci setelah penyimpanan.";}
+        const payload={ownerUid:auth.currentUser.uid,idPenugasan:identityProfile.idPenugasan,wilayahId:wilayah.value,namaUsaha:name,sektor:selected,status:state,updatedAt:serverTimestamp()}; if(detail!==null){const g=detail.gps;if(!g||!Number.isFinite(g.lat)||!Number.isFinite(g.lon)||Math.abs(g.lat)>90||Math.abs(g.lon)>180||(g.lat===0&&g.lon===0)||!Number.isFinite(g.accuracy)||g.accuracy<0)throw Error("GPS tidak valid.");payload.gpsPendataan={latitude:g.lat,longitude:g.lon,accuracy:g.accuracy,locked:true};for(const f of detail.fields){if(Number(f.section)===2&&f.label==='Latitude')f.value=String(g.lat);if(Number(f.section)===2&&f.label==='Longitude')f.value=String(g.lon);}payload.detailJson=JSON.stringify(detail);if(new TextEncoder().encode(payload.detailJson).length>850000)throw Error('Metadata formulir melebihi batas Firestore 850 KB; berkas Drive tidak termasuk.');} if(detail!==null)await saveWithAttendance(ref,payload,'pendataan');else await setDoc(ref,payload);if(detail!==null){gpsLocked=true;gpsButton.disabled=true;status.textContent="GPS pendataan terkunci setelah penyimpanan.";}
         const snap=await getDocFromServer(ref);if(detail!==null){const g=snap.data()?.gpsPendataan;if(!g||g.latitude!==payload.gpsPendataan.latitude||g.longitude!==payload.gpsPendataan.longitude||g.accuracy!==payload.gpsPendataan.accuracy||g.locked!==true)throw Error("GPS tersimpan belum terkonfirmasi");}
         if(!snap.exists()||snap.data().status!==state||snap.data().namaUsaha!==name||snap.data().detailJson!==payload.detailJson||snap.data().wilayahId!==payload.wilayahId||JSON.stringify(snap.data().sektor)!==JSON.stringify(selected))throw Error('Pembacaan ulang belum cocok');
         if(detail!==null){dirty=false;panel.dataset.saved643='true';await draftDB644('delete',draftKey).catch(()=>{});await draftDB644('delete',activeKey).catch(()=>{});}let photoMessage='';if(previews){try{await photoCache('put',payload.ownerUid+':'+requestId,previews);photoMessage=' · Foto tersimpan lokal';}catch{photoMessage=' · Foto lokal gagal disimpan';}}void loadObjects(0);saveStatus.textContent='Tersimpan dan terbaca kembali: '+requestId+' · '+state+(detail?' (isian terbaca kembali)':' (metadata draft saja)')+photoMessage;
@@ -252,7 +252,8 @@ async function bukaPendataan(main,d,existing=null) {
       if(!gender.value||!alamat.value.trim())throw Error('Lengkapi jenis kelamin pemilik dan alamat usaha.');
       if(!wilayah.value||!gps||!sectors.some(c=>c.checked))throw Error('Pilih wilayah, sektor dan ambil GPS.');
       if(nik.value && !/^\d{16}$/.test(nik.value))throw Error('NIK harus 16 digit.'); const hp=sections[0].querySelector('input[type=tel]');if(hp?.value && !/^\+?[0-9]{8,16}$/.test(hp.value))throw Error('Nomor HP tidak valid.'); const kemitraan=collectMitra(),permodalan=collectModal(),uttp=collectU();const fields=[],files=[];
-      const encode=async(file)=>{if(!['image/jpeg','image/png','application/pdf'].includes(file.type))throw Error('Berkas harus JPG, PNG atau PDF.');if(file.type==='application/pdf')return previewData(file);const img=await createImageBitmap(file);try{const scale=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.82);}finally{img.close();}};
+      const encode=async(file)=>file;
+
       const ki={status:hs.value,items:[]};
       if(ki.status==='Ada objek KI'){
         if(!kiRows.length)throw Error('Tambahkan minimal satu objek KI.');
@@ -261,7 +262,7 @@ async function bukaPendataan(main,d,existing=null) {
           const item={id:'KI-'+r.id,jenis:r.jenis.value,nama:r.nama.value.trim(),pemilik:r.pemilik.value.trim(),status:r.st.value,nomor:secret?'':r.nomor.value.trim(),sertifikat:secret?'':r.sert.value.trim(),pengajuan:secret?'':r.aj.value,penerbitan:secret?'':r.ter.value,berlaku:secret||r.jenis.value==='Hak Cipta'?'':r.akhir.value,catatan:r.note.value.trim()};
           if(!item.nama||!item.pemilik||!statuses(item.jenis).includes(item.status))throw Error('Lengkapi nama, pemilik dan status '+item.id);
           const file=secret?null:r.file.files[0];
-          if(file){if(file.size>5*1024*1024||!['application/pdf','image/jpeg','image/png'].includes(file.type))throw Error('Dokumen KI harus PDF/JPG/PNG maksimal 5 MB.');files.push({field:'Dokumen KI '+item.id,mime:file.type,data:await encode(file)});}
+          if(file){if(!['application/pdf','image/jpeg','image/png'].includes(file.type))throw Error('Dokumen KI harus PDF/JPG/PNG.');files.push({field:'Dokumen KI '+item.id,mime:file.type,data:await encode(file)});}
           ki.items.push(item);
         }
       }
@@ -270,14 +271,28 @@ async function bukaPendataan(main,d,existing=null) {
         if((n.matches(':disabled')&&n!==kecamatan)||(n.closest('[hidden]')&&n!==priority)||n.name==='ob-prioritas')continue;
         const l=n.closest('label');if(!l)continue;
         const label=n===wilayah?'Wilayah binaan':n===alamat?'Alamat':[...l.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('').trim()||[...l.querySelectorAll(':scope > span:not(.ob-symbol)')].map(x=>x.textContent).join(' ').trim()||l.textContent.trim();
-        if(n.type==='file'){for(const file of n.files){if(file.size>5*1024*1024)throw Error('Maksimum 5 MB per file');files.push({field:(n.closest('fieldset')?.querySelector('legend')?.textContent||'')+' / '+label,mime:file.type,data:await encode(file)});}continue;}
+        if(n.type==='file'){for(const file of n.files){files.push({field:(n.closest('fieldset')?.querySelector('legend')?.textContent||'')+' / '+label,mime:file.type,data:await encode(file)});}continue;}
         if((n.type==='checkbox'||n.type==='radio')&&!n.checked)continue;
         fields.push({section:i+1,label,group:n.closest('fieldset')?.querySelector('legend')?.textContent||'',value:n.type==='checkbox'?'true':n.value});
       }
       const selfie=photoGroups.find(g=>g.selfie);if(!selfie?.consent?.checked||!selfie.items.length)throw Error('Persetujuan dan selfie diperlukan.');
       for(const g of photoGroups.filter(g=>!g.title.startsWith('Foto UTTP')||uttp.status==='Ya'))for(const item of g.items)files.push({field:g.selfie?'selfie':g.title,mime:'image/jpeg',data:await encode(item.blob),meta:item.meta});
       if(!fields.some(f=>f.label==='Nama usaha'&&f.value.trim().length>=2)||!fields.some(f=>f.label==='Nama pemilik'&&f.value.trim().length>=2))throw Error('Lengkapi nama usaha dan pemilik.');
-      await persist('tervalidasi_lokal',{versi:1,fields,ki,kemitraan,permodalan,uttp,gps:{...gps},dokumentasi:{status:'tersimpan_firebase',jumlah:files.length},files:files.map(f=>({...f,mime:f.data.split(';')[0].slice(5)}))},null);
+      for(const f of files)if(f.data.size>25*1024*1024)throw Error('Maksimum 25 MB per berkas pada tahap ini: '+f.field);
+      await persist('draft');
+      draft.disabled=true;
+      try {
+      const refs=[];
+      for(const [i,f] of files.entries()){
+        saveStatus.textContent='Upload Drive '+(i+1)+'/'+files.length+' · '+f.field;
+        const token=await auth.currentUser.getIdToken();
+        const data=(await previewData(f.data)).split(',')[1];
+        const res=await fetch('https://script.google.com/macros/s/AKfycbyJAsOAkDWoXcHtA1vXX1f1wl-ZUW0u2LV9CZ1Y2H0OAlXm82tryeXw7FMIwDtOs9ps0A/exec',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token,uid:auth.currentUser.uid,objectId:requestId,name:f.data.name||f.field+'.jpg',field:f.field,mime:f.data.type,data}),redirect:'follow'});
+        const out=await res.json();if(!out.ok||!out.file?.id||out.file.bytes!==f.data.size)throw Error(out.error||'Upload belum terkonfirmasi');
+        refs.push({field:f.field,mime:out.file.mime,driveId:out.file.id,url:out.file.url,name:out.file.name,bytes:out.file.bytes,...(f.meta?{meta:f.meta}:{})});
+      }
+      await persist('tervalidasi_lokal',{versi:2,fields,ki,kemitraan,permodalan,uttp,gps:{...gps},dokumentasi:{status:'tersimpan_drive',jumlah:refs.length},files:refs},null);
+      } finally {draft.disabled=false;}
     });
 
 
@@ -399,6 +414,7 @@ function openBusinessDetail(r,mode){
  const nested=(p,obj)=>{if(Array.isArray(obj)){if(!obj.length)field(p,'Daftar','Tidak ada data');obj.forEach((v,i)=>{const sub=add(p,'div','','bdSub');add(sub,'h4','Item '+(i+1));nested(sub,v)});}else if(obj&&typeof obj==='object'){for(const [k,v] of Object.entries(obj)){if(k==='id')continue;if(v&&typeof v==='object'){const sub=add(p,'div','','bdSub');add(sub,'h4',label(k));nested(sub,v)}else field(p,label(k),v)}}else field(p,'Keterangan',obj);};
  const extras={1:[['GPS',data.gps]],3:[['Kekayaan intelektual',data.ki]],4:[['Kemitraan',data.kemitraan],['Permodalan',data.permodalan]],5:[['UTTP',data.uttp]]};
  for(let i=0;i<10;i++){const grid=section(i);const fields=(Array.isArray(data.fields)?data.fields:[]).filter(f=>Number(f.section)===i+1);for(const f of fields){if(f.label==='Nama usaha')continue;let v=f.value;if(f.label==='Wilayah binaan')v=area?.nama_desa||'Wilayah tidak tersedia';if(/^(NIK|Nomor HP)/i.test(f.label)&&v)v='••••'+String(v).slice(-4);field(grid,(f.group?f.group+' · ':'')+f.label,v);}for(const [k,v] of extras[i]||[]){if(v!=null){const sub=add(grid,'div','','bdSub');add(sub,'h4',k);nested(sub,v)}}if(i===0){const docs=serverFiles(r);for(const f of docs){if(!/^data:(image\/(jpeg|png)|application\/pdf);base64,/.test(f.data||''))continue;const b=add(grid,'button','');b.type='button';b.textContent='Unduh '+f.field;b.onclick=()=>{const parts=f.data.split(',');const bytes=Uint8Array.from(atob(parts[1]),c=>c.charCodeAt(0));const mime=parts[0].slice(5).split(';')[0];const url=URL.createObjectURL(new Blob([bytes],{type:mime}));const a=document.createElement('a');a.href=url;a.download='dokumen-'+f.field.replace(/[^a-z0-9-]/gi,'_')+(mime==='application/pdf'?'.pdf':mime==='image/png'?'.png':'.jpg');a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);};}}if(i>=7)renderTestPhotos(grid,r,['Foto tempat usaha','Foto produk','Selfie petugas bersama pemilik usaha'][i-7],body);else if(!grid.childNodes.length)add(grid,'p','Belum ada data tersimpan.','bdNotice');}
+ if(Array.isArray(data.files)){const p=add(body,'section','','bdSection');add(p,'h3','Berkas Google Drive');for(const f of data.files){if(!/^https:\/\/drive\.google\.com\/file\/d\//.test(f.url||''))continue;const a=add(p,'a',f.field+' · '+f.name);a.href=f.url;a.target='_blank';a.rel='noopener noreferrer';a.style.display='block';}}
  if(data.dokumentasi){const p=add(body,'section','','bdSection');add(p,'h3','Status dokumentasi');nested(p,data.dokumentasi);}
  d.showModal();body.scrollTop=0;
 }
@@ -544,14 +560,4 @@ const identity=document.getElementById('identity');identity.querySelector('stron
 async function resume645(){if(document.hidden||leaving||resumeBusy645||!navigator.onLine||Date.now()-resumeLast645<15000)return;resumeBusy645=true;try{const u=auth.currentUser;if(!u)throw Error('session');await u.getIdToken();const fresh=(await getDocFromServer(doc(db,'users',u.uid))).data();if(!valid(fresh)||canonical(fresh)!==canonical(identityProfile))throw Error('profile');const latest=await readAssignment(fresh);if(canonical(latest.a)!==canonical(assignment))throw Error('assignment');const areas=await readAreas(latest.a);if(JSON.stringify(areas.map(canonical))!==JSON.stringify(assigned.map(canonical)))throw Error('area');resumeLast645=Date.now();}catch(e){if(['session','profile','assignment','area'].includes(e.message)||['permission-denied','auth/user-disabled','auth/user-token-expired','auth/invalid-user-token'].includes(e.code)){await leave();}else{console.warn('Validasi sesi tertunda',e.code||e.message);}}finally{resumeBusy645=false;}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void resume645();});window.addEventListener('online',()=>{resumeLast645=0;void resume645();});window.addEventListener('pageshow',e=>{if(e.persisted){resumeLast645=0;void resume645();}});
 </script><dialog id="liveDialog" aria-labelledby="bdTitle"><header class="bdHead"><form method="dialog"><button aria-label="Tutup detail">×</button></form><small>PROFIL OBJEK BINAAN</small><h2 id="bdTitle"></h2><p class="bdLocation"></p><div class="bdChips"></div></header><div class="bdBody"></div><footer class="bdFoot"><form method="dialog"><button class="action">Tutup detail</button></form></footer></dialog><script defer src="./pwa-unified.js?v=155"></script>
-<script type="module">
-const endpoint645 = 'https://script.google.com/macros/s/AKfycbyJAsOAkDWoXcHtA1vXX1f1wl-ZUW0u2LV9CZ1Y2H0OAlXm82tryeXw7FMIwDtOs9ps0A/exec';
-const host645=document.querySelector('#pendataanHost');
-const box645=document.createElement('section');box645.className='panel';box645.style.marginTop='16px';
-box645.innerHTML='<h3>Uji upload Google Drive (simulasi)</h3><p>Gunakan gambar atau PDF simulasi, bukan dokumen pribadi. Maksimum 10 MB per berkas uji.</p><input type="password" autocomplete="off" placeholder="Kunci uji" aria-label="Kunci uji"><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple><button type="button" class="action">Uji upload ke Drive</button><pre role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>';
-host645.before(box645);box645.hidden=true;
-new MutationObserver(()=>{box645.hidden=host645.classList.contains('hidden');}).observe(host645,{attributes:true,attributeFilter:['class']});
-const [key645,input645]=box645.querySelectorAll('input');const btn645=box645.querySelector('button'),msg645=box645.querySelector('pre');
-btn645.onclick=async()=>{const files=[...input645.files],key=key645.value;if(!key||!files.length){msg645.textContent='Isi kunci dan pilih berkas simulasi.';return;}btn645.disabled=true;msg645.textContent='';try{for(const f of files){if(f.size>10*1024*1024)throw Error('Berkas uji melebihi 10 MB');if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(f.type))throw Error('Jenis berkas tidak didukung');const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(f);});msg645.textContent+='Mengirim '+f.name+'…\n';const res=await fetch(endpoint645,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key,objectId:'UJI-UPLOAD-645',name:f.name,mime:f.type,data}),redirect:'follow'});const out=await res.json();if(!out.ok||!out.file?.id)throw Error(out.error||'Upload belum terkonfirmasi');msg645.textContent+='Tersimpan: '+out.file.name+' ('+out.file.bytes+' byte)\n';}}catch(e){msg645.textContent+='Gagal: '+e.message+'\nPeriksa folder Drive sebelum mengulang.';}finally{btn645.disabled=false;key645.value='';}};
-</script>
 </body></html>
