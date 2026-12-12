@@ -569,7 +569,7 @@ window.addEventListener('keydown', async ev=>{
  if(document.documentElement.hasAttribute('data-locked')||!auth.currentUser)return;
  if(!confirm('Jalankan uji metadata privat?'))return;
  try{
- const token=await auth.currentUser.getIdToken();
+ const token=await auth.currentUser.getIdToken(true);
  const endpoint='https://script.google.com/macros/s/AKfycbyJAsOAkDWoXcHtA1vXX1f1wl-ZUW0u2LV9CZ1Y2H0OAlXm82tryeXw7FMIwDtOs9ps0A/exec';
  async function request(body){const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});if(!r.ok)throw Error('HTTP');return r.json();}
  const a=await request({action:'database.metadata',token});
@@ -577,7 +577,7 @@ window.addEventListener('keydown', async ev=>{
  const m=a.metadata;
  const valid=a.ok===true&&m?.role==='petugas_lapangan'&&m.mode==='metadata_only'&&Array.isArray(m.tabs)&&m.tabs.length===3;
  const same=b.ok===true&&JSON.stringify(b.metadata)===JSON.stringify(m);
- alert('UJI METADATA\nAkses petugas: '+(valid?'LULUS':'GAGAL')+'\nTiga tab: '+(valid?'LULUS':'BELUM TERBUKTI')+'\nManipulasi parameter: '+(same&&valid?'LULUS':'GAGAL'));
+ alert('UJI METADATA B6\nAkses petugas: '+(valid?'LULUS':'GAGAL')+'\nTiga tab: '+(valid?'LULUS':'BELUM TERBUKTI')+'\nManipulasi parameter: '+(same&&valid?'LULUS':valid?'GAGAL':'BELUM TERBUKTI'));
  }catch{alert('Uji gagal: koneksi API atau sesi tidak tersedia.');}
 });
 </script><dialog id="liveDialog" aria-labelledby="bdTitle"><header class="bdHead"><form method="dialog"><button aria-label="Tutup detail">×</button></form><small>PROFIL OBJEK BINAAN</small><h2 id="bdTitle"></h2><p class="bdLocation"></p><div class="bdChips"></div></header><div class="bdBody"></div><footer class="bdFoot"><form method="dialog"><button class="action">Tutup detail</button></form></footer></dialog><script defer src="./pwa-unified.js?v=155"></script>
