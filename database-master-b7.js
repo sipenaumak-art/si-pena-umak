@@ -1,7 +1,7 @@
 import {buildB7} from './xlsx-b7.js';
 import {getApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getAuth} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-const endpoint='https://script.google.com/macros/s/AKfycbyJAsOAkDWoXcHtA1vXX1f1wl-ZUW0u2LV9CZ1Y2H0OAlXm82tryeXw7FMIwDtOs9ps0A/exec';
+const endpoint='https://script.google.com/macros/s/AKfycbxEKuD27_UkWmF7zQCTGzGDMTiXqBCGkTslYA8CVakiH1YSCjbBDkBPaayLsOhfeD_Szg/exec';
 let generation=0;
 async function request(action,extra={}){const auth=getAuth(getApp('si-pena-test')),u=auth.currentUser;if(!u)throw Error('Login diperlukan');const token=await u.getIdToken(true);const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action,token,...extra}),cache:'no-store'});const j=await r.json();if(!j.ok||auth.currentUser?.uid!==u.uid)throw Error('Akses ditolak');return j.result;}
 function node(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;}
