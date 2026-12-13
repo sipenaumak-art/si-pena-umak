@@ -1,5 +1,5 @@
 import './database-popup-b7.js?v=72';
-import {buildB7} from './xlsx-b7.js';
+import {buildB7} from './xlsx-b7.js?v=73';
 import {getApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getAuth} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 const endpoint='https://script.google.com/macros/s/AKfycbxEKuD27_UkWmF7zQCTGzGDMTiXqBCGkTslYA8CVakiH1YSCjbBDkBPaayLsOhfeD_Szg/exec';
